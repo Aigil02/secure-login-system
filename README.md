@@ -1,79 +1,52 @@
 # Secure Login System
 
-A beginner-friendly authentication web application built with **Python, Flask, SQLite, and Werkzeug password hashing**.
+A beginner-friendly authentication web application built with **Python, Flask, SQLite and bcrypt**.
 
-## Features
+## Project requirements and completed features
 
-- User registration and login with username or email
-- Secure salted password hashing (passwords are never stored in plain text)
-- Input validation for usernames, email addresses, and passwords
-- Parameterized SQL queries to help prevent SQL injection
-- Login-protected dashboard and logout
-- Session cookie protections (HttpOnly and SameSite)
-- CSRF token validation on forms
-- Clear success and error messages
+- **Registration and login:** Users can create an account with a unique username and sign in.
+- **Secure password storage:** Passwords are hashed using bcrypt with a random salt. Plain-text passwords are never stored.
+- **Input validation:** Usernames must be 3–30 characters using letters, numbers and underscores. Passwords must be at least 8 characters and fit bcrypt's 72-byte limit.
+- **SQL injection prevention:** All database values are passed through parameterized SQL queries.
+- **Session management:** Successful login creates a session, the dashboard is protected, and logout clears the session.
+- **CSRF protection:** POST forms require a session-bound CSRF token.
+- **Brute-force protection:** Five failed login attempts in a 15-minute window trigger a temporary lockout.
+- **Feedback:** The application displays success and error messages.
+
+**Optional 2FA:** Two-factor authentication is optional in the project brief and is not implemented in this version.
 
 ## Requirements
 
-- Python 3.9 or later
+- Python 3.9+
 - pip
 
-## Installation and Setup
+## Installation (Windows)
 
-1. Clone the repository:
+```powershell
+git clone https://github.com/Aigil02/secure-login-system.git
+cd secure-login-system
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+$env:SECRET_KEY = python -c "import secrets; print(secrets.token_hex(32))"
+python app.py
+```
 
-   ```bash
-   git clone https://github.com/Aigil02/secure-login-system.git
-   cd secure-login-system
-   ```
+Open http://127.0.0.1:5000 in your browser. Register a username and password, log in, view the dashboard, and test logout.
 
-2. Create a virtual environment:
+## Installation (macOS/Linux)
 
-   ```bash
-   python -m venv .venv
-   ```
+```bash
+git clone https://github.com/Aigil02/secure-login-system.git
+cd secure-login-system
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+python app.py
+```
 
-3. Activate it:
-
-   **Windows PowerShell**
-   ```powershell
-   .venv\Scripts\Activate.ps1
-   ```
-
-   **macOS/Linux**
-   ```bash
-   source .venv/bin/activate
-   ```
-
-4. Install dependencies:
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-5. Set a strong secret key before running the app.
-
-   **Windows PowerShell**
-   ```powershell
-   $env:SECRET_KEY="replace-with-a-long-random-secret"
-   ```
-
-   **macOS/Linux**
-   ```bash
-   export SECRET_KEY="replace-with-a-long-random-secret"
-   ```
-
-6. Start the application:
-
-   ```bash
-   python app.py
-   ```
-
-7. Open **http://127.0.0.1:5000** in your browser and create an account.
-
-The SQLite database is created automatically when the application starts.
-
-## Project Structure
+## Project structure
 
 ```
 secure-login-system/
@@ -83,23 +56,21 @@ secure-login-system/
 ├── .gitignore
 ├── templates/
 │   ├── base.html
-│   ├── login.html
 │   ├── register.html
+│   ├── login.html
 │   ├── dashboard.html
 │   └── error.html
 └── static/
     └── style.css
 ```
 
-## Security Notes
+## Security notes
 
-- Passwords are stored as salted password hashes.
-- SQL statements use placeholders and parameterized values.
-- CSRF tokens are checked on form submissions.
-- For deployment, use a strong unique `SECRET_KEY`, enable HTTPS, set `COOKIE_SECURE=true`, disable debug mode, and use a production WSGI server.
-- This is an educational project and has not been security-audited.
-- Optional two-factor authentication (2FA) is not included in this version.
+- Set a long, random `SECRET_KEY` before deployment. The development fallback in the code is not suitable for production.
+- Serve over HTTPS and set `COOKIE_SECURE=true` in production.
+- Keep debug mode off and use a production WSGI server.
+- This is an educational project, not a security-audited production service. Add email verification, account recovery, 2FA and professional security testing before real-world deployment.
 
 ## License
 
-This project is intended for educational use.
+Educational use.
