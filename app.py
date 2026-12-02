@@ -6,7 +6,6 @@ from hmac import compare_digest
 
 import bcrypt
 from flask import Flask, abort, flash, redirect, render_template, request, session, url_for
-from werkzeug.middleware.proxy_fix import ProxyFix
 
 app = Flask(__name__)
 app.config.update(
@@ -15,8 +14,8 @@ app.config.update(
     SESSION_COOKIE_SAMESITE="Lax",
     SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE", "false").lower() == "true",
     PERMANENT_SESSION_LIFETIME=1800,
+    MAX_CONTENT_LENGTH=1024 * 1024,
 )
-app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
 DATABASE = os.environ.get("DATABASE_PATH", "users.db")
 
@@ -115,8 +114,8 @@ def register():
 
         if not valid_username(username):
             flash("Username must be 3–30 characters and contain only letters, numbers, or underscores.", "error")
-        elif len(password) < 8 or len(password) > 72:
-            flash("Password must be between 8 and 72 characters.", "error")
+        elif len(password) < 8 or len(password.encode("utf-8")) > 72:
+            flash("Password must be at least 8 characters and no more than 72 UTF-8 bytes (bcrypt limit).", "error")
         elif password != confirm:
             flash("Passwords do not match.", "error")
         else:
